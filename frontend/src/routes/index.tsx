@@ -1,12 +1,12 @@
 import { createBrowserRouter } from "react-router-dom";
-import { Clients } from "@/pages/Clients";
-import { Schedule } from "@/pages/Schedule";
-import { Finance } from "@/pages/Finance";
-import { AI } from "@/pages/AI";
-import { Automations } from "@/pages/Automations";
-import { Settings } from "@/pages/Settings";
+import { Clients } from "@/features/clients/pages/Clients";
+import { Schedule } from "@/features/schedule/pages/Schedule";
+import { Finance } from "@/features/finance/pages/Finance";
+import { AI } from "@/features/ai/pages/AI";
+import { Automations } from "@/features/automations/pages/Automations";
+import { Settings } from "@/features/settings/pages/Settings";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { Dashboard } from "@/pages/Dashboard";
+import { Dashboard } from "@/features/dashboard/pages/Dashboard";
 
 
 export const router = createBrowserRouter([
