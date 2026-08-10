@@ -1,4 +1,7 @@
 import type { Client } from "../types/client";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { Pencil, Trash2 } from "lucide-react";
 
 
 interface ClientTableProps {
@@ -77,26 +80,33 @@ export function ClientTable({
 
 
                             <td className="p-3">
-                                <button
-                                    onClick={() => {
+                                <div className="flex items-center gap-2">
 
-                                        onEdit(client);
-                                    }}
-                                >
-                                    Editar
-                                </button>
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        onClick={() => onEdit(client)}
+                                        title="Editar cliente"
+                                    >
+                                        <Pencil className="h-4 w-4" />
+                                    </Button>
 
-                                <button
-                                    className="ml-3"
-                                    onClick={() => {
+                                    <ConfirmDialog
+                                        title="Excluir cliente?"
+                                        description={`Tem certeza que deseja excluir ${client.name}? Esta ação não poderá ser desfeita.`}
+                                        onConfirm={() => onDelete(client.id)}
+                                    >
+                                        <Button
+                                            variant="destructive"
+                                            size="icon"
+                                            title="Excluir cliente"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </ConfirmDialog>
 
-                                        onDelete(client.id);
-                                    }}
-                                >
-                                    Excluir
-                                </button>
+                                </div>
                             </td>
-
 
                         </tr>
 
@@ -106,6 +116,6 @@ export function ClientTable({
 
             </table>
 
-        </div>
+        </div >
     );
 }

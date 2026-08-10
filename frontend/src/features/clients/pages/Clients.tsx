@@ -14,6 +14,19 @@ export function Clients() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { clients, removeClient } = useClients();
   const [selectedClient, setSelectedClient] = useState<Client | undefined>();
+  const [search, setSearch] = useState("");
+
+  const filteredClients = clients.filter((client) => {
+
+    const term = search.toLowerCase();
+
+    return (
+      client.name.toLowerCase().includes(term) ||
+      client.email.toLowerCase().includes(term) ||
+      client.phone.includes(term)
+    );
+
+  });
 
   function handleNewClient() {
 
@@ -52,20 +65,22 @@ export function Clients() {
 
       <SearchInput
         placeholder="Pesquisar cliente..."
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
       />
 
 
-      {clients.length === 0 ? (
+      {filteredClients.length === 0 ? (
 
         <EmptyState
           title="Nenhum cliente encontrado"
-          description="Cadastre seu primeiro cliente para começar."
+          description="Nenhum cliente corresponde à pesquisa."
         />
 
       ) : (
 
         <ClientTable
-          clients={clients}
+          clients={filteredClients}
           onDelete={removeClient}
           onEdit={handleEditClient}
         />
