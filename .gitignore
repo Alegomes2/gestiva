@@ -19,3 +19,8 @@ dist/
 
 # Configurações locais
 settings.json
+
+# Configurações locais do editor
+.vscode/
+settings.json
+ettings.json
