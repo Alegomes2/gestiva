@@ -1,0 +1,21 @@
+# Dependências
+node_modules/
+**/node_modules/
+
+# Build
+dist/
+**/dist/
+
+# Variáveis de ambiente
+.env
+.env.local
+.env.*.local
+
+# Arquivos temporários
+*.log
+
+# Configurações locais do VS Code
+.vscode/
+
+# Configurações locais
+settings.json
