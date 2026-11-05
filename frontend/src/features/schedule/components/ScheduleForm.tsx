@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -11,6 +12,8 @@ import {
   type ScheduleFormData,
 } from "../schemas/scheduleSchema";
 
+import { scheduleService } from "../services/scheduleService";
+
 interface ScheduleFormProps {
   clients: {
     id: string;
@@ -22,6 +25,8 @@ interface ScheduleFormProps {
   onCancel: () => void;
 
   defaultValues?: Partial<ScheduleFormData>;
+
+  scheduleId?: string;
 }
 
 export function ScheduleForm({
@@ -29,67 +34,80 @@ export function ScheduleForm({
   onSubmit,
   onCancel,
   defaultValues,
+  scheduleId,
 }: ScheduleFormProps) {
-
   const {
-  register,
-  handleSubmit,
-  reset,
-  formState: {
-    errors,
-  },
-} = useForm<ScheduleFormData>({
-  resolver: zodResolver(scheduleSchema),
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<ScheduleFormData>({
+    resolver: zodResolver(scheduleSchema),
 
-  defaultValues: {
-    status: "scheduled",
-    notes: "",
-    ...defaultValues,
-  },
-});
-
-useEffect(() => {
-  reset({
-    status: "scheduled",
-    notes: "",
-    ...defaultValues,
+    defaultValues: {
+      status: "scheduled",
+      notes: "",
+      ...defaultValues,
+    },
   });
-}, [defaultValues, reset]);
 
+  useEffect(() => {
+    reset({
+      status: "scheduled",
+      notes: "",
+      ...defaultValues,
+    });
+  }, [defaultValues, reset]);
+
+  function handleFormSubmit(data: ScheduleFormData) {
+    const isActive =
+      data.status === "scheduled" ||
+      data.status === "confirmed";
+
+    const hasConflict =
+      isActive &&
+      scheduleService.hasTimeConflict(
+        data.date,
+        data.time,
+        scheduleId
+      );
+
+    if (hasConflict) {
+      setError("time", {
+        type: "manual",
+        message: "Já existe um agendamento neste horário.",
+      });
+
+      return;
+    }
+
+    clearErrors("time");
+    onSubmit(data);
+  }
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(handleFormSubmit)}
       className="space-y-4"
     >
-
       {/* Cliente */}
-
       <div className="space-y-2">
-
-        <Label htmlFor="clientId">
-          Cliente
-        </Label>
+        <Label htmlFor="clientId">Cliente</Label>
 
         <select
           id="clientId"
           {...register("clientId")}
           className="w-full rounded-md border bg-background px-3 py-2 text-sm"
         >
-
-          <option value="">
-            Selecione um cliente
-          </option>
+          <option value="">Selecione um cliente</option>
 
           {clients.map((client) => (
-            <option
-              key={client.id}
-              value={client.id}
-            >
+            <option key={client.id} value={client.id}>
               {client.name}
             </option>
           ))}
-
         </select>
 
         {errors.clientId && (
@@ -97,17 +115,11 @@ useEffect(() => {
             {errors.clientId.message}
           </p>
         )}
-
       </div>
 
-
       {/* Serviço */}
-
       <div className="space-y-2">
-
-        <Label htmlFor="service">
-          Serviço
-        </Label>
+        <Label htmlFor="service">Serviço</Label>
 
         <Input
           id="service"
@@ -120,17 +132,11 @@ useEffect(() => {
             {errors.service.message}
           </p>
         )}
-
       </div>
 
-
       {/* Data */}
-
       <div className="space-y-2">
-
-        <Label htmlFor="date">
-          Data
-        </Label>
+        <Label htmlFor="date">Data</Label>
 
         <Input
           id="date"
@@ -143,17 +149,11 @@ useEffect(() => {
             {errors.date.message}
           </p>
         )}
-
       </div>
 
-
       {/* Horário */}
-
       <div className="space-y-2">
-
-        <Label htmlFor="time">
-          Horário
-        </Label>
+        <Label htmlFor="time">Horário</Label>
 
         <Input
           id="time"
@@ -166,40 +166,21 @@ useEffect(() => {
             {errors.time.message}
           </p>
         )}
-
       </div>
 
-
       {/* Status */}
-
       <div className="space-y-2">
-
-        <Label htmlFor="status">
-          Status
-        </Label>
+        <Label htmlFor="status">Status</Label>
 
         <select
           id="status"
           {...register("status")}
           className="w-full rounded-md border bg-background px-3 py-2 text-sm"
         >
-
-          <option value="scheduled">
-            Agendado
-          </option>
-
-          <option value="confirmed">
-            Confirmado
-          </option>
-
-          <option value="completed">
-            Concluído
-          </option>
-
-          <option value="cancelled">
-            Cancelado
-          </option>
-
+          <option value="scheduled">Agendado</option>
+          <option value="confirmed">Confirmado</option>
+          <option value="completed">Concluído</option>
+          <option value="cancelled">Cancelado</option>
         </select>
 
         {errors.status && (
@@ -207,17 +188,11 @@ useEffect(() => {
             {errors.status.message}
           </p>
         )}
-
       </div>
 
-
       {/* Observações */}
-
       <div className="space-y-2">
-
-        <Label htmlFor="notes">
-          Observações
-        </Label>
+        <Label htmlFor="notes">Observações</Label>
 
         <textarea
           id="notes"
@@ -225,14 +200,10 @@ useEffect(() => {
           {...register("notes")}
           className="min-h-24 w-full rounded-md border bg-background px-3 py-2 text-sm"
         />
-
       </div>
 
-
       {/* Botões */}
-
       <div className="flex justify-end gap-2 pt-4">
-
         <Button
           type="button"
           variant="outline"
@@ -244,9 +215,7 @@ useEffect(() => {
         <Button type="submit">
           Salvar Agendamento
         </Button>
-
       </div>
-
     </form>
   );
 }

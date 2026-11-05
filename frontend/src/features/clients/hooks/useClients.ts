@@ -1,60 +1,36 @@
-import { useState } from "react";
+
+import { useSyncExternalStore } from "react";
 
 import { clientService } from "../services/clientService";
 import type { Client } from "../types/client";
 
 export function useClients() {
-  const [clients, setClients] = useState<Client[]>(
-    clientService.getAll()
+  const clients = useSyncExternalStore(
+    clientService.subscribe,
+    clientService.getAll
   );
 
-  function addClient(client: Omit<Client, "id" | "createdAt">) {
-    const newClient = clientService.create(client);
+  function addClient(
+    clientData: Omit<Client, "id" | "createdAt">
+  ) {
+    return clientService.create(clientData);
+  }
 
-    setClients([...clientService.getAll()]);
-
-    return newClient;
+  function updateClient(
+    id: string,
+    clientData: Omit<Client, "id" | "createdAt">
+  ) {
+    return clientService.update(id, clientData);
   }
 
   function removeClient(id: string) {
-
-  const updatedClients = clientService.remove(id);
-
-
-  setClients([
-    ...updatedClients
-  ]);
-
-}
-
-function updateClient(
-  id: string,
-  clientData: Omit<Client, "id" | "createdAt">
-) {
-
-  const updatedClient = clientService.update(
-    id,
-    clientData
-  );
-
-
-  if (!updatedClient) {
-    return null;
+    return clientService.remove(id);
   }
-
-
-  setClients([
-    ...clientService.getAll()
-  ]);
-
-
-  return updatedClient;
-}
 
   return {
     clients,
     addClient,
     updateClient,
-    removeClient
+    removeClient,
   };
 }

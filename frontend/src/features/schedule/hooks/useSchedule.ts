@@ -1,74 +1,31 @@
-import { useState } from "react";
 
-import type { Schedule } from "../types/schedule";
+import { useSyncExternalStore } from "react";
 
 import { scheduleService } from "../services/scheduleService";
-
+import type { Schedule } from "../types/schedule";
 
 export function useSchedule() {
-
-  const [schedules, setSchedules] = useState<Schedule[]>(
-    () => scheduleService.getAll()
+  const schedules = useSyncExternalStore(
+    scheduleService.subscribe,
+    scheduleService.getAll
   );
-
 
   function addSchedule(
     scheduleData: Omit<Schedule, "id" | "createdAt">
   ) {
-
-    scheduleService.create(scheduleData);
-
-    setSchedules(
-      scheduleService.getAll()
-    );
+    return scheduleService.create(scheduleData);
   }
-
 
   function updateSchedule(
     id: string,
     scheduleData: Omit<Schedule, "id" | "createdAt">
   ) {
-
-    const updatedSchedule =
-      scheduleService.update(
-        id,
-        scheduleData
-      );
-
-
-    if (!updatedSchedule) {
-      return null;
-    }
-
-
-    setSchedules(
-      scheduleService.getAll()
-    );
-
-
-    return updatedSchedule;
+    return scheduleService.update(id, scheduleData);
   }
-
 
   function removeSchedule(id: string) {
-
-    const removed =
-      scheduleService.remove(id);
-
-
-    if (!removed) {
-      return false;
-    }
-
-
-    setSchedules(
-      scheduleService.getAll()
-    );
-
-
-    return true;
+    return scheduleService.remove(id);
   }
-
 
   return {
     schedules,

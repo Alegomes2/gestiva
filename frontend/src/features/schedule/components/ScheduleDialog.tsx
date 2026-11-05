@@ -40,13 +40,13 @@ export function ScheduleDialog({
 
   const defaultValues = schedule
     ? {
-        clientId: schedule.clientId,
-        service: schedule.service,
-        date: schedule.date,
-        time: schedule.time,
-        status: schedule.status,
-        notes: schedule.notes ?? "",
-      }
+      clientId: schedule.clientId,
+      service: schedule.service,
+      date: schedule.date,
+      time: schedule.time,
+      status: schedule.status,
+      notes: schedule.notes ?? "",
+    }
     : undefined;
 
   return (
@@ -79,9 +79,10 @@ export function ScheduleDialog({
 
         <ScheduleForm
           clients={clients}
-          defaultValues={defaultValues}
           onSubmit={onSubmit}
           onCancel={() => onOpenChange(false)}
+          defaultValues={defaultValues}
+          scheduleId={schedule?.id}
         />
       </DialogContent>
     </Dialog>
