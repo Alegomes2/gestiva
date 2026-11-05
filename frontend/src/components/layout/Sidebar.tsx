@@ -52,7 +52,7 @@ export function Sidebar() {
         <aside className="h-screen w-64 border-r bg-background p-4">
             <div className="mb-8">
                 <h1 className="text-2xl font-bold">
-                    FlowAI
+                    Gestiva
                 </h1>
                 <p className="text-sm text-muted-foreground">
                     Automação inteligente

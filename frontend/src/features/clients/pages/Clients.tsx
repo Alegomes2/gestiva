@@ -54,9 +54,7 @@ export function Clients() {
         title="Clientes"
         description="Gerencie todos os clientes cadastrados."
         action={
-          <Button
-            onClick={() => setIsDialogOpen(true)}
-          >
+          <Button onClick={handleNewClient}>
             + Novo Cliente
           </Button>
         }
